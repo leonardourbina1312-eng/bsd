@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lakkandon CRM - Fidelización 🐆</title>
+    <style>
+        :root { --primary: #2e7d32; --secondary: #4caf50; --accent: #ffeb3b; --bg: #f4f7f6; --text: #333; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; max-width: 900px; margin: 0 auto; }
+        
+        h1 { color: var(--primary); text-align: center; }
+        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { padding: 10px 20px; background: #ddd; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        
+        .section { display: none; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .section.active { display: block; }
+        
+        .client-card { border: 1px solid #eee; padding: 15px; margin-bottom: 10px; background: #fafafa; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
+        .client-info h3 { margin: 0; color: var(--primary); }
+        .code-badge { background: #e0f2f1; color: #00695c; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-family: monospace; border: 1px solid #b2dfdb; }
+
+        .loyalty-controls { display: flex; align-items: center; gap: 10px; background: white; padding: 5px 15px; border-radius: 20px; border: 1px dashed var(--secondary); }
+        
+        button { cursor: pointer; padding: 8px 15px; border-radius: 5px; border: none; font-weight: bold; color: white; }
+        .btn-green { background: var(--primary); }
+        .btn-blue { background: #0288d1; }
+        .btn-red { background: #d32f2f; }
+        .btn-gold { background: #fbc02d; color: black; }
+        
+        textarea { width: 100%; height: 100px; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ccc; }
+        
+        #initialLoadBtn { display: none; width: 100%; padding: 20px; font-size: 1.2em; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>🐆 Lakkandon CRM & Fidelización</h1>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-clients')">👥 Clientes</button>
+        <button class="tab-btn" onclick="switchTab('tab-config')">⚙️ Mensajes</button>
+        <button class="tab-btn" onclick="switchTab('tab-data')">💾 Datos</button>
+    </div>
+
+    <div id="tab-clients" class="section active">
+        <button id="initialLoadBtn" class="btn-gold" onclick="loadInitialData()">📥 ¡ATENCIÓN! Clic aquí para cargar tus 158 Clientes</button>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <strong>Total: <span id="count">0</span></strong>
+            <input type="text" id="search" placeholder="🔍 Buscar..." onkeyup="render()" style="padding: 5px; width: 50%;">
+        </div>
+
+        <div id="list"></div>
+    </div>
+
+    <div id="tab-config" class="section">
+        <h3>Configurar Mensajes de WhatsApp</h3>
+        
+        <label><strong>Mensaje de Fidelización (Botón Azul):</strong></label>
+        <textarea id="msgLoyalty" oninput="saveConfig()"></textarea>
+
+        <label><strong>Mensaje de Premio (5 Sellos):</strong></label>
+        <textarea id="msgReward" oninput="saveConfig()"></textarea>
+    </div>
+
+    <div id="tab-data" class="section">
+        <button class="btn-blue" onclick="exportCSV()">📥 Descargar CSV Actualizado</button>
+        <br><br>
+        <button class="btn-red" onclick="nuke()">🗑️ Borrar Todo (Reiniciar)</button>
+    </div>
+
+<script>
+    // --- DATOS INICIALES (TU LISTA) ---
+    const rawData = [
+        "Victor|5583636859","Carmen|5610140125","Socorro|2381013587","Catalina García|5619875113","Ana Elena|5545679404","Georgina|5534141209","Lili|9541276884","Claudina Galindo|5518558897","Ana Delia Arias Tellez|5573750368","Lizette Zurisadai Muciño Torres|5587388250","Sharon Velázquez|5514012606","Miguel Angel de la Cruz|5518747126","Elizabeth|5617944253","Mariana hurtado|5534267187","Marbelia guerrero|5537557266","Daría Damián|5514215081","Monserrat Martinez|7713331995","Alan|5566759793","Cristina González|5514842631","Gabriela Vargas|5534027735","Pilar|5554782000","Lidia arroyo|5531022591","Noemí|5626896672","Hayde|5587438849","Cuente García|5561345183","Vane|5554534321","Atzin|5539289300","Gaby Franck|5523628144","Celia|7772131032","Fernando laparra|5531234497","Carmen Silva|5550597540","Angelica|5614794785","Marlene Acevedo|5527372835","Alejandra Rodríguez|5518320992","Rosalba|5544546477","Angel Molina|5587317426","Dayan Santillán|5612696433","Olimpia Rivas|5534612518","Ana Ascencio|5528863036","Christian|5535539030","Rocio|5614892105","Jonatan|5513454959","Samantha Galindo|5535874206","Martín García|5527208290","Cinthya|5531389933","Sara|5545418464","Karla|5511512919","Daniel García|5540661412","Lidia Peralta|5528471502","EMma Judith|7751442150","José Miguel|5525252015","María Solis|5510814815","Julio Martinez|8129444555","Karina torales|5560488039","Beatriz anguiano|5561716478","Sonia Silva|5576735299","María Eugenia Gómez|5539777148","Johan Ramirez|5618136447","Patricia Peralta|5537482276","Karen castillo|4441697612","María Inés Herrera|5514519084","Miguel fajardo y Samuel Antonio|5635233711","Laura Espinosa|5511370227","Laura rocha|5532222779","Roberto romero|5538874929","Laura romero|5554013633","Adriana Villavicencio|5618184631","Irma González|7222027635","Gabriel|5576275362","Cesar|5554043351","Carolina Valenzuela|5548781182","Eduardo|5574830637","Jeremy Pérez|5610900831","Alejandra Cuevas|9817514893","Parcia luna|5523711853","Alex|5547852675","Oscar Arciniega|5519069956","Elisa|5518297910","Angeles Sánchez|7221378468","Emmanuel Baltazar|5531487956","Nancy Almaraz|5514754967","Lorena Padilla|5564559977","David|5568058843","Isabel|7445902581","Arleth|5535559463","Verónica|5528787898","Valentina|5519293356","Luis angel|5559062407","Gabriel|5522557063","Omar|5534886912","Gilberto Sánchez|5578187590","María Elena Sánchez|5519654165","Luis leal|5534742969","Alejandra Rodríguez|5527526266","Shadanny|5578960407","Paola|5525379994","Yessica Nava|5522464806","Ramón huerta|5516302759","Alan prado|5613803985","Reyna rifa|5540249536","Alma|5546769391","Rosalba|5546769392","Carlos Ochoa|5546818011","Noemi sanchez|8661447949","Mariana González|5513673060","Yahir Jiménez|5539915613","Alicia|5535712723","Diego|2204348588","Fanny|5576064030","Ruth García|5518342570","Ivonne Reyes|5585664946","Valeria Torres|5539211099","Belen Aedo|5573905331","Guillermo Ramírez|5625983408","Martha Jiménez|5543681589","Norma Ávalos|5539559980","Reyna luna|5521991852","Vianney|5572743293","José Nova|5611571972","Lorena|5564559977","NOE|5524232797","Marla|5513393605","Jonathan|5550303746","Eunice|5513194792","Omar azteca|5517961622","Gabriela cortes|5530820331","Juan Carlos|5514937039","Mari cruz Peralta|5540607427","Jesus García|5540554337","Ivan tosky|5545475322","Hugo|5545107168","Sonia+|5521995434490","Damian barragán|5538952502","Magaly|5624282864","Rosalba|5526153521","Rocio|5610273818","Enrique guerra|5514810807","Marco|5521094148","Juan|5580205552","Fernando González|5510136425","Yamir Andrade|5567047231","Ulises lazaro|9612336825","Tonatiuh González|5611738121","Claudia pedrazo|5588021248","Mariana|5538837325","Ángelica Del Carmen Martinez|5518707403","Raquel García|5540737711","Juliette Martínez|5627179598","Martina cuellar|5536777927","Miguel Guerrero|5545223188","Carla Caranza|5554335080","Alondra Bravo|5525409210","Nayeli Gutierrez|8116112988","Francisca López|5531436725","Apolinar|7861182583","Elvira carrasco Gutiérrez|5524086145","Regina Solis|+12136186248","Susana Contreras|5536551628","Biridina Contreras|5582006836","Oscar Hernández|5522415661","Amelia de Veracruz|7775581935","Manuela mauro|5554683012","Nicolás salas de GDL|3315200121","Juanita|7551202678","Emmanuel Vargas|4425809791","María Encarnación|5534174948","Guadalupe|5528827642","Rosa Coss|5522460276","Leticia Velazquez|5534884624","Erick mejia|5576687053","Daniela Molina|5535035792","Mireya barrios|5543606619","Olivares|5591997043","Pamela Martínez|5585332504","Karla Estrada|5534761184","Meghan garboy|+14849478940","Alfredo díaz|5534690910","Daniel Pérez|5619888220","Erika Ortiz|5591660204","Eduardo Flores|5518328385","Aaron Córdova|5525133286","Andrea García|5564957708","Cordero|5569208005","Silvia Gutierrez|5535216441","Georgina Mendez|5518555206","Concepción Campos|5517305959","Brenda González|5514051647","Daniel Hernández|5560619495","Fernando Rivero|5563165996","Mariana Chávez|5543926564","Alejandro Cruz|5523439788","Roberto|5532462024","Ulchele|5585404109","Mariana Chillon|5569109462","Alberto Espinosa|5543740412","sandra Ivonne Miranda|5520777609","Gissel fuentes|5538656109","Carlos Ruiz|9841824209","Cesar Aguilar|5654186424","Jessica San Agustín|5540236471","Ma Yarida Fuentes|5567066103","Rosa Edith Rojas|9531222932","Hania Uresti|+19566080235","Esther Miranda|7791024717","Josefina Arenas Peralta|5951081350","Elide Ríos|5529345001","Sandra Ivonne|5520777609","Enrique Rodríguez hueca|5535664129","Carlos Vazquez|5545574978","Makino|5545119477","Sarahí|7731171043"
+    ];
+
+    let clients = JSON.parse(localStorage.getItem('lak_clients') || "[]");
+    let config = JSON.parse(localStorage.getItem('lak_config') || "{}");
+
+    // Texto solicitado por el usuario
+    const defaultLoyalty = "🌿 ¡Gracias por formar parte de Lakkandon! 🐆\nQueremos agradecer tu preferencia y te hacemos llegar un sello de fidelización 🎟️ por tus compras realizadas con anterioridad.\n\nCuando juntes 5 sellos 🖐️, ¡te daremos un premio o descuento especial para ti! 🎁✨\n\nLlevas: {sellos} sellos.";
+    
+    const defaultReward = "🎉 ¡FELICIDADES! 🐆\nHas completado tus 5 sellos en Lakkandon.\nMuestra este mensaje para reclamar tu premio especial. 🎁";
+
+    function init() {
+        if (!config.loyalty) config.loyalty = defaultLoyalty;
+        if (!config.reward) config.reward = defaultReward;
+        
+        document.getElementById('msgLoyalty').value = config.loyalty;
+        document.getElementById('msgReward').value = config.reward;
+
+        if (clients.length === 0) {
+            document.getElementById('initialLoadBtn').style.display = 'block';
+        }
+        render();
+    }
+
+    function loadInitialData() {
+        if(!confirm("¿Cargar la lista de clientes predefinida?")) return;
+        
+        rawData.forEach((item, index) => {
+            let [name, phone] = item.split('|');
+            // Generar código único simple
+            let code = "LAK-" + (100 + index); 
+            clients.push({ id: Date.now() + index, name, phone, stamps: 1, code }); // Empiezan con 1 sello
+        });
+        
+        save();
+        document.getElementById('initialLoadBtn').style.display = 'none';
+        render();
+        alert("¡Clientes cargados con éxito! Todos empiezan con 1 sello 🎟️");
+    }
+
+    function save() {
+        localStorage.setItem('lak_clients', JSON.stringify(clients));
+    }
+
+    function saveConfig() {
+        config.loyalty = document.getElementById('msgLoyalty').value;
+        config.reward = document.getElementById('msgReward').value;
+        localStorage.setItem('lak_config', JSON.stringify(config));
+    }
+
+    function render() {
+        const list = document.getElementById('list');
+        const search = document.getElementById('search').value.toLowerCase();
+        list.innerHTML = "";
+        
+        const filtered = clients.filter(c => c.name.toLowerCase().includes(search) || c.phone.includes(search));
+        document.getElementById('count').innerText = filtered.length;
+
+        filtered.forEach(c => {
+            // Visual de sellos
+            let visualStamps = "";
+            for(let i=0; i<5; i++) visualStamps += i < c.stamps ? "🎟️" : "⚪";
+            
+            const isFull = c.stamps >= 5;
+            
+            const div = document.createElement('div');
+            div.className = 'client-card';
+            div.style = isFull ? "border: 2px solid gold; background: #fffde7;" : "";
+            
+            div.innerHTML = `
+                <div class="client-info">
+                    <h3>${c.name} ${isFull ? '🏆' : ''}</h3>
+                    <div style="color:#666;">📱 ${c.phone}</div>
+                    <span class="code-badge">🆔 ${c.code}</span>
+                </div>
+                
+                <div style="text-align:center;">
+                    <div class="loyalty-controls">
+                        <button class="btn-red" onclick="modStamps(${c.id}, -1)">-</button>
+                        <span style="font-size:1.2em;">${visualStamps}</span>
+                        <button class="btn-green" onclick="modStamps(${c.id}, 1)">+</button>
+                    </div>
+                </div>
+
+                <button class="btn-blue" onclick="send(${c.id})">
+                    ${isFull ? '🎁 ENVIAR PREMIO' : '📲 Enviar Sello'}
+                </button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function modStamps(id, amount) {
+        const c = clients.find(x => x.id === id);
+        if (c) {
+            c.stamps += amount;
+            if (c.stamps < 0) c.stamps = 0;
+            if (c.stamps > 5) c.stamps = 5;
+            save();
+            render();
+        }
+    }
+
+    function send(id) {
+        const c = clients.find(x => x.id === id);
+        if (!c) return;
+
+        let msg = "";
+        if (c.stamps >= 5) {
+            msg = config.reward;
+        } else {
+            msg = config.loyalty.replace('{sellos}', c.stamps + "/5");
+        }
+        
+        // Agregar código de México si falta y no es internacional
+        let phone = c.phone.replace(/[^0-9]/g, '');
+        if (phone.length === 10) phone = "52" + phone;
+
+        const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    }
+
+    function exportCSV() {
+        let csv = "ID,Nombre,Telefono,Sellos\n";
+        clients.forEach(c => {
+            csv += `${c.code},${c.name},${c.phone},${c.stamps}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Lakkandon_Clientes_Fidelidad.csv';
+        a.click();
+    }
+
+    function nuke() {
+        if(confirm("¿Estás seguro? Se borrará todo.")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    function switchTab(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
